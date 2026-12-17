@@ -1,0 +1,16 @@
+# Deploy the verified Polar Shift V4 archive from the repository root.
+services:
+  - type: web
+    name: polar-shift
+    runtime: node
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: >-
+      printf '%s  %s\n' 'c61445eb7bcab0599da0556de8fb103ec0171dd4a0cae478de999667d9247101' 'polar-shift-github.zip' | sha256sum -c - &&
+      unzip -oq polar-shift-github.zip -d game &&
+      cd game && npm ci --omit=dev
+    startCommand: node game/server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: '22.24.0'
